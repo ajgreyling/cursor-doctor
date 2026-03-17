@@ -2,6 +2,13 @@
 
 An MCP server that audits a project for documentation, rules, skills, and other knowledge artifacts. It compares what exists against a reference concept catalog and produces a **prescription plan** (`cursor-doctor-prescription-plan.md`) with frontmatter todos listing missing or incomplete elements. The plan always ends with an **Update Artifacts** todo so that rules, skills, and docs stay in sync after every session.
 
+## Repo mascot & logo
+
+<p align="center">
+  <img src="assets/badgerlogo.svg" alt="" height="80" style="vertical-align: middle;" />
+  <span style="font-size: 2.5rem; font-weight: 700; vertical-align: middle; margin-left: 0.5rem;">Badger DB MCP</span>
+</p>
+
 ## Installation
 
 Add the server to your project's MCP config (or use it globally via Cursor settings):
@@ -43,7 +50,19 @@ Config lives in `.cursor/mcp.json` (project) or in Cursor’s user MCP configura
    - Uses the **generate_prescription** tool so the project is audited and `cursor-doctor-prescription-plan.md` is written with **frontmatter-style todos** in the plan.
    - Works through the plan using those frontmatter todos as the task list.
 
-   You can use the tracked skill in this repo as a reference: `.cursor/skills/cursor-doctor/SKILL.md`. The tracked rule `.cursor/rules/cursor-doctor.mdc` reminds the agent to use the doctor workflow when working with the prescription plan or cursor rules/skills.
+   The repo tracks a skill and rules so the workflow is consistent; see [Tracked Cursor artifacts](#tracked-cursor-artifacts) below.
+
+### Tracked Cursor artifacts
+
+These files are committed in this repo so the doctor command and expectations stay consistent:
+
+| File | Purpose |
+|------|--------|
+| [.cursor/skills/cursor-doctor/SKILL.md](.cursor/skills/cursor-doctor/SKILL.md) | Skill for **"doctor"** / **"cursor doctor"**: calls cursor-doctor-self in planning mode, uses frontmatter todos from the prescription plan. |
+| [.cursor/rules/cursor-doctor.mdc](.cursor/rules/cursor-doctor.mdc) | Rule applied when editing the prescription plan or rules/skills: use the doctor workflow and complete Update Artifacts. |
+| [.cursor/rules/required-cursor-doctor-skill.mdc](.cursor/rules/required-cursor-doctor-skill.mdc) | Rule (always apply): **the cursor-doctor skill must exist** at `.cursor/skills/cursor-doctor/SKILL.md`; if missing, recreate it from this README. |
+
+Reference these in your workflow; do not remove them without updating the README.
 
 ## Tools
 

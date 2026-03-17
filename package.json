@@ -1,6 +1,6 @@
 {
   "name": "cursor-doctor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server that audits projects for documentation, rules, and skills, then generates a prescription plan",
   "type": "module",
   "main": "dist/index.js",
