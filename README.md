@@ -4,10 +4,7 @@ An MCP server that audits a project for documentation, rules, skills, and other 
 
 ## Repo mascot & logo
 
-<p align="center">
-  <img src="assets/badgerlogo.svg" alt="" height="80" style="vertical-align: middle;" />
-  <span style="font-size: 2.5rem; font-weight: 700; vertical-align: middle; margin-left: 0.5rem;">Badger DB MCP</span>
-</p>
+
 
 ## Installation
 
