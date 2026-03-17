@@ -1,0 +1,5 @@
+#!/bin/sh
+# Bump package version so this commit includes the new version
+npm version patch --no-git-tag-version
+git add package.json
+git add package-lock.json 2>/dev/null || true

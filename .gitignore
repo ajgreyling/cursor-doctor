@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Generated prescription output
+cursor-doctor-prescription-plan.md
+*-prescription-plan.md
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and debug
+*.log
+npm-debug.log*
+.npm
+
+# IDE / editor (keep .cursor for project config)
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Optional: test/coverage
+coverage/
+.nyc_output/
