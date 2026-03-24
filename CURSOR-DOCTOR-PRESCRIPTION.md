@@ -7,12 +7,13 @@ Goal:
 Canonical output layout:
 - README.md must be created/updated in the main project root folder.
 - All documentation markdown files must be created/updated under <project-root>/docs/.
+- Cursor rules files must live under <project-root>/.cursor/rules/.
+- Cursor skills files must live under <project-root>/.cursor/skills/**/SKILL.md.
 
 Canonical docs set:
 - <project-root>/README.md
 - <project-root>/docs/ARCHITECTURE.md
 - <project-root>/docs/DATA_MODEL.md (or DOMAIN_MODEL.md if there is no persistent data model)
-- <project-root>/docs/ACCESSIBILITY.md
 - <project-root>/docs/AGENTS.md
 - <project-root>/docs/WORKFLOWS.md
 - <project-root>/docs/STATE_MACHINES.md
@@ -22,6 +23,10 @@ Canonical docs set:
 - <project-root>/docs/WEB_BDD.md (if the project has a web UI)
 - <project-root>/docs/MOBILE_BDD.md (if the project has a mobile app)
 
+Canonical agent-governance artifacts:
+- <project-root>/.cursor/rules/*.mdc
+- <project-root>/.cursor/skills/**/SKILL.md
+
 What each canonical document should contain:
 - <project-root>/README.md
   - Project name, one-line purpose, prerequisites, install steps, quick start, key commands, project structure, testing entry points, and license.
@@ -29,9 +34,6 @@ What each canonical document should contain:
   - System context, major components/modules, boundaries, data/control flow, integration points, and key design decisions/trade-offs.
 - <project-root>/docs/DATA_MODEL.md (or DOMAIN_MODEL.md)
   - Core entities/models, relationships, constraints, schemas/contracts, lifecycle/state notes, and persistence/storage conventions.
-- <project-root>/docs/ACCESSIBILITY.md
-  - For UI projects: accessibility principles, keyboard behavior, semantic structure, color contrast expectations, and testing process.
-  - For non-UI projects: explicitly mark as not applicable and document CLI/API usability and inclusive communication guidance.
 - <project-root>/docs/AGENTS.md
   - AI/agent workflow rules, safety constraints, validation checklist after edits, artifact synchronization expectations, and escalation/approval boundaries.
 - <project-root>/docs/WORKFLOWS.md
@@ -48,6 +50,10 @@ What each canonical document should contain:
   - Web UI behavior scenarios with Given/When/Then coverage for happy path, validation, edge cases, and key user journeys.
 - <project-root>/docs/MOBILE_BDD.md
   - Mobile behavior scenarios with Given/When/Then coverage for device constraints, offline/latency behavior, navigation flows, and validation/edge cases.
+- <project-root>/.cursor/rules/*.mdc
+  - Rule guidance must require documentation synchronization: when implementing features, update impacted markdown docs under <project-root>/docs/ in the same change.
+- <project-root>/.cursor/skills/**/SKILL.md
+  - Skill workflows must include a final artifact sync check that verifies docs updates and, when process changed, companion rule/skill updates.
 
 Instructions:
 0) Confirm output path with the user before making changes
@@ -58,14 +64,17 @@ Instructions:
 1) Discover what already exists
 - Scan the repo for existing markdown docs and docs folders.
 - Read <project-root>/README.md and all markdown files under <project-root>/docs/**/*.md.
+- Read all rule files under <project-root>/.cursor/rules/*.mdc (if present).
+- Read all skill files under <project-root>/.cursor/skills/**/SKILL.md (if present).
 - Infer project type (CLI, API, frontend, backend, fullstack, library, etc).
 
 2) Audit completeness
-- For each canonical artifact and every existing file under <project-root>/docs/**/*.md, classify as:
+- For each canonical artifact and every existing file under <project-root>/docs/**/*.md, <project-root>/.cursor/rules/*.mdc, and <project-root>/.cursor/skills/**/SKILL.md, classify as:
   - found (complete enough),
   - incomplete (exists but missing key sections),
   - missing (does not exist).
 - Briefly justify each classification in 1-2 lines.
+- Explicitly check rules/skills for the docs-sync requirement: feature implementation must keep <project-root>/docs/ markdown current.
 
 3) Produce a documentation plan
 - Create a short prioritized todo list:
@@ -79,6 +88,7 @@ Instructions:
 - Preserve useful existing content; improve structure and clarity rather than replacing everything.
 - Keep writing concise, specific, and repository-grounded (avoid generic filler).
 - Ensure all commands and paths are valid for this repo and the confirmed output path.
+- Update/create `.cursor/rules/*.mdc` and `.cursor/skills/**/SKILL.md` if they do not yet enforce docs-sync behavior for feature implementation.
 
 5) <project-root>/README.md minimum structure
 - Project name and one-line purpose
@@ -111,11 +121,7 @@ Instructions:
 - OpenAPI schema file references and versioning/change notes
 - Auth/security and compatibility expectations per contract
 
-9) <project-root>/docs/ACCESSIBILITY.md rules
-- For UI projects: include accessibility principles, keyboard behavior, color contrast expectations, semantic markup guidance, and testing approach.
-- For non-UI projects: include a short section stating “Not applicable” with reason, plus any relevant interface accessibility concerns (CLI/API usability).
-
-10) <project-root>/docs/AGENTS.md rules
+9) <project-root>/docs/AGENTS.md rules
 - If AI coding agents/tools are used, define:
   - workflow expectations,
   - verification steps after edits,
@@ -123,10 +129,15 @@ Instructions:
   - safety constraints for automated edits.
 - If not used, include a short “Not currently used” note and when to introduce it.
 
-11) Output format
+10) Output format
 - First: concise audit table (artifact, status, reason, action taken).
 - Second: list all files created/updated.
 - Third: short “follow-up recommendations” list (max 5 bullets).
+
+11) Final Agent-mode sync step (mandatory last step)
+- Before finishing work in Agent mode, update all impacted markdown documentation (`README.md` and `<project-root>/docs/**/*.md`).
+- Then verify whether `.cursor/rules/*.mdc` and `.cursor/skills/**/SKILL.md` still match the implemented process.
+- If any behavior/process expectation changed, update rules and skills in the same change set so docs, rules, and skills remain aligned.
 
 Quality bar:
 - Prefer accurate project-specific details over exhaustive prose.
