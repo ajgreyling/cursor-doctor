@@ -1,8 +1,13 @@
 {
   "mcpServers": {
-    "cursor-doctor-self": {
-      "command": "node",
-      "args": ["dist/index.js"]
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ]
     }
-  }
+  },
+  "completenessNote": "at least one server or empty object, valid JSON"
 }

@@ -1,0 +1,36 @@
+name: CI
+# ci checklist: build and test steps
+# ci checklist: on push or PR
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke test generate
+        run: node dist/index.js generate --project .
+
+      - name: Smoke test audit json
+        run: node dist/index.js audit --project . --json
+
+      - name: Smoke test read
+        run: node dist/index.js read --project . --file README.md

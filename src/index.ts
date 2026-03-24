@@ -2,99 +2,133 @@
 
 import { readFile, writeFile } from "fs/promises";
 import { resolve } from "path";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
 import { analyze } from "./analyzer.js";
+import { buildEffectiveConcepts } from "./catalog.js";
+import { resolveConceptProfile } from "./concept-config.js";
 import { scanProject } from "./scanner.js";
 import { buildPrescriptionPlan, prescriptionToMarkdown } from "./prescription.js";
 
 const PRESCRIPTION_FILENAME = "cursor-doctor-prescription-plan.md";
 
-const server = new McpServer({
-  name: "cursor-doctor",
-  version: "1.0.0",
-});
+type Command = "generate" | "audit" | "read" | "help";
 
-server.registerTool(
-  "audit_project",
-  {
-    description:
-      "Scans a project for documentation, rules, and skills artifacts; returns file paths and summaries for semantic matching, plus gaps (missing concepts).",
-    inputSchema: {
-      projectPath: z.string().optional().describe("Project root path; defaults to current working directory"),
-    },
-  },
-  async ({ projectPath }) => {
-    const root = resolve(projectPath || process.cwd());
-    const artifacts = await scanProject(root);
-    const result = analyze(root, artifacts);
-    return {
-      content: [
-        {
-          type: "text" as const,
-          text: JSON.stringify(
-            {
-              projectPath: result.projectPath,
-              auditedAt: result.auditedAt,
-              artifacts: result.artifacts.map((a) => ({ path: a.path, summary: a.summary })),
-              matches: result.matches,
-              gaps: result.gaps,
-            },
-            null,
-            2
-          ),
-        },
-      ],
-    };
-  }
-);
+function getOption(args: string[], name: string): string | undefined {
+  const key = `--${name}`;
+  const idx = args.indexOf(key);
+  if (idx === -1) return undefined;
+  return args[idx + 1];
+}
 
-server.registerTool(
-  "read_document",
-  {
-    description: "Returns the full markdown (or text) content of a file for inspection. Use the path returned in the audit summary.",
-    inputSchema: {
-      filePath: z.string().describe("Absolute or relative path to the document (e.g. from audit_project results)"),
-    },
-  },
-  async ({ filePath }) => {
-    const absolute = filePath.startsWith("/") ? filePath : resolve(process.cwd(), filePath);
-    const content = await readFile(absolute, "utf-8");
-    return {
-      content: [{ type: "text" as const, text: content }],
-    };
-  }
-);
+function hasFlag(args: string[], name: string): boolean {
+  return args.includes(`--${name}`);
+}
 
-server.registerTool(
-  "generate_prescription",
-  {
-    description:
-      "Runs an audit on the project, then writes cursor-doctor-prescription-plan.md to the project root with frontmatter todos (missing/incomplete concepts and always-final artifact-sync). Returns the prescription markdown.",
-    inputSchema: {
-      projectPath: z.string().optional().describe("Project root path; defaults to current working directory"),
-    },
-  },
-  async ({ projectPath }) => {
-    const root = resolve(projectPath || process.cwd());
-    const artifacts = await scanProject(root);
-    const result = analyze(root, artifacts);
-    const plan = buildPrescriptionPlan(result);
-    const markdown = prescriptionToMarkdown(plan);
-    const outPath = resolve(root, PRESCRIPTION_FILENAME);
-    await writeFile(outPath, markdown, "utf-8");
-    return {
-      content: [
-        { type: "text" as const, text: `Written to ${outPath}\n\n` + markdown },
-      ],
-    };
+function parseCommand(argv: string[]): Command {
+  const candidate = argv[0];
+  if (!candidate || candidate.startsWith("-")) return "generate";
+  if (candidate === "generate" || candidate === "audit" || candidate === "read" || candidate === "help") {
+    return candidate;
   }
-);
+  return "help";
+}
+
+function printUsage(): void {
+  const usage = [
+    "cursor-doctor - Project docs/rules/skills audit CLI",
+    "",
+    "Usage:",
+    "  cursor-doctor generate [--project <path>] [--out <filename>]",
+    "  cursor-doctor audit [--project <path>] [--json]",
+    "  cursor-doctor read --file <path> [--project <path>]",
+    "  cursor-doctor help",
+    "",
+    "Notes:",
+    `  - Default command is 'generate' writing '${PRESCRIPTION_FILENAME}' to the project root.`,
+    "  - --project defaults to current working directory.",
+  ].join("\n");
+  process.stdout.write(usage + "\n");
+}
+
+async function runGenerate(args: string[]): Promise<void> {
+  const root = resolve(getOption(args, "project") || process.cwd());
+  const outputFile = getOption(args, "out") || PRESCRIPTION_FILENAME;
+  const outPath = resolve(root, outputFile);
+  const profileResolution = await resolveConceptProfile(root);
+  const concepts = buildEffectiveConcepts(profileResolution.profile);
+  const artifacts = await scanProject(root);
+  const result = analyze(root, artifacts, concepts);
+  const plan = buildPrescriptionPlan(result, concepts);
+  const markdown = prescriptionToMarkdown(plan);
+  await writeFile(outPath, markdown, "utf-8");
+  process.stdout.write(
+    `Written prescription plan to ${outPath} (concept profile source: ${profileResolution.source})\n`
+  );
+}
+
+async function runAudit(args: string[]): Promise<void> {
+  const root = resolve(getOption(args, "project") || process.cwd());
+  const asJson = hasFlag(args, "json");
+  const profileResolution = await resolveConceptProfile(root);
+  const concepts = buildEffectiveConcepts(profileResolution.profile);
+  const artifacts = await scanProject(root);
+  const result = analyze(root, artifacts, concepts);
+  const payload = {
+    projectPath: result.projectPath,
+    auditedAt: result.auditedAt,
+    conceptProfileSource: profileResolution.source,
+    conceptCount: concepts.length,
+    artifacts: result.artifacts.map((a) => ({ path: a.path, summary: a.summary })),
+    matches: result.matches,
+    gaps: result.gaps,
+  };
+  if (asJson) {
+    process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
+    return;
+  }
+  process.stdout.write(
+    [
+      `Project: ${payload.projectPath}`,
+      `Audited: ${payload.auditedAt}`,
+      `Concept profile: ${payload.conceptProfileSource} (${payload.conceptCount} concepts)`,
+      `Artifacts: ${payload.artifacts.length}`,
+      `Matches: ${payload.matches.length}`,
+      `Gaps: ${payload.gaps.length}`,
+    ].join("\n") + "\n"
+  );
+}
+
+async function runRead(args: string[]): Promise<void> {
+  const root = resolve(getOption(args, "project") || process.cwd());
+  const filePath = getOption(args, "file");
+  if (!filePath) {
+    throw new Error("Missing required --file <path> for read command.");
+  }
+  const absolute = filePath.startsWith("/") ? filePath : resolve(root, filePath);
+  const content = await readFile(absolute, "utf-8");
+  process.stdout.write(content);
+  if (!content.endsWith("\n")) process.stdout.write("\n");
+}
 
 async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  const argv = process.argv.slice(2);
+  const command = parseCommand(argv);
+  const commandArgs =
+    command === "generate" && (!argv[0] || argv[0].startsWith("-")) ? argv : argv.slice(1);
+
+  switch (command) {
+    case "generate":
+      await runGenerate(commandArgs);
+      break;
+    case "audit":
+      await runAudit(commandArgs);
+      break;
+    case "read":
+      await runRead(commandArgs);
+      break;
+    default:
+      printUsage();
+      break;
+  }
 }
 
 main().catch((err) => {

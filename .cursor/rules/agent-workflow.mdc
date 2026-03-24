@@ -1,0 +1,46 @@
+---
+description: Required implementation workflow for cursor-doctor changes
+alwaysApply: true
+---
+
+# Agent Workflow
+
+## Planning and clarification
+
+- Ask clarifying questions when scope, acceptance criteria, or implementation approach is ambiguous.
+- Prefer small decisions early (scope first, then implementation details) before editing files.
+
+## After code/config changes
+
+- Always run a build check: `npm run build`.
+- If command behavior changed, run command-level smoke checks (`generate`, `audit`, `read` as relevant).
+- Fix build/runtime issues before considering the task complete.
+
+## Testing discipline
+
+- Run relevant validations for touched behavior:
+  - CLI output/usage changes: run the changed commands in `dist` or via `npx` workflow.
+  - Documentation/rule/skill changes: regenerate the prescription and verify expected concept detection.
+
+## Documentation update discipline
+
+Reference and update the correct docs in the same change set.
+
+| Document | When to reference | When to update |
+|---|---|---|
+| `README.md` | Changing commands, setup, behavior, or release workflow | Any user-facing usage/setup/feature change |
+| `docs/ARCHITECTURE.md` | Changing scanner/analyzer/prescription flow | Any system design/data-flow changes |
+| `docs/DATA_MODEL.md` | Changing types, frontmatter shapes, concept metadata | Any schema/model/type changes |
+| `docs/AGENTS.md` | Changing conventions, paths, or workflows | Any update to rules/skills/locations |
+| `.cursor/rules/*.mdc` | Changing project conventions or expected structure | Rule additions/removals or scope changes |
+| `.cursor/skills/**/SKILL.md` | Changing operational guidance or triggers | Skill behavior or command changes |
+
+## Final artifact sync
+
+- Complete the final artifact sync step by reviewing `README.md`, `docs/`, `.cursor/rules/`, and `.cursor/skills/` for consistency before finishing.
+
+## Completeness checklist
+
+- planning or clarify before implementing
+- build and test steps
+- when to update which docs

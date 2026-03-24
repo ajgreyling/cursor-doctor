@@ -1,0 +1,46 @@
+---
+description: Backend/CLI conventions for cursor-doctor TypeScript modules
+globs: "src/**/*.ts"
+alwaysApply: false
+---
+
+# Backend Conventions (CLI Core)
+
+## Stack and structure
+
+- Runtime: Node.js CLI in TypeScript (`type: module`).
+- Keep executable orchestration in `src/index.ts`.
+- Keep pure business logic in focused modules (`scanner`, `analyzer`, `prescription`, `catalog`, `types`).
+
+## Naming and module patterns
+
+- Use `camelCase` for functions and variables.
+- Use `PascalCase` for exported types/interfaces.
+- Keep one responsibility per function and keep helpers close to usage.
+- Prefer explicit return types for exported functions.
+
+## Error handling
+
+- Let command handlers throw meaningful errors.
+- Handle top-level failures in `main().catch(...)` and exit non-zero.
+- Avoid swallowing parsing/read errors unless intentionally best-effort (for file discovery resilience).
+
+## I/O conventions
+
+- Read/write files using `fs/promises`.
+- Resolve paths relative to `--project` root.
+- Keep output deterministic for auditability (stable ordering and concise summaries).
+
+## Adding a new command
+
+1. Extend the `Command` union and `parseCommand`.
+2. Add a dedicated `run<Command>` handler.
+3. Reuse existing scanner/analyzer/prescription types where possible.
+4. Update `README.md`, `docs/ARCHITECTURE.md`, and `openapi.yaml`.
+
+## Completeness checklist
+
+- language/framework
+- naming
+- error handling
+- file/package structure

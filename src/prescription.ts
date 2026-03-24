@@ -1,5 +1,6 @@
 import { stringify as stringifyYaml } from "yaml";
 import { CONCEPTS, getArtifactSyncConcept, getConceptsOrderedByTier } from "./catalog.js";
+import type { Concept } from "./types.js";
 import type { ConceptTier, PrescriptionPlan, PrescriptionTodo } from "./types.js";
 import type { AuditResult, ConceptMatch } from "./types.js";
 
@@ -21,8 +22,8 @@ function priorityForTier(tier: ConceptTier | number): PrescriptionTodo["priority
  * Build prescription todos from audit result: one todo per concept (ordered by tier),
  * then always the artifact-sync todo last.
  */
-function buildTodos(result: AuditResult): PrescriptionTodo[] {
-  const ordered = getConceptsOrderedByTier();
+function buildTodos(result: AuditResult, concepts: Concept[]): PrescriptionTodo[] {
+  const ordered = getConceptsOrderedByTier(concepts);
   const matchByConceptId = new Map<string, ConceptMatch>();
   for (const m of result.matches) {
     matchByConceptId.set(m.conceptId, m);
@@ -58,7 +59,7 @@ function buildTodos(result: AuditResult): PrescriptionTodo[] {
   }
 
   // Always append artifact-sync as final todo
-  const syncConcept = getArtifactSyncConcept();
+  const syncConcept = getArtifactSyncConcept(concepts);
   todos.push({
     id: syncConcept.id,
     tier: "final",
@@ -83,13 +84,13 @@ function healthScore(found: number, missing: number, incomplete: number, total: 
 /**
  * Build the full prescription plan from an audit result.
  */
-export function buildPrescriptionPlan(result: AuditResult): PrescriptionPlan {
-  const totalConcepts = CONCEPTS.length;
+export function buildPrescriptionPlan(result: AuditResult, concepts: Concept[] = CONCEPTS): PrescriptionPlan {
+  const totalConcepts = concepts.length;
   const found = result.matches.filter((m) => m.status === "found").length;
   const incomplete = result.matches.filter((m) => m.status === "incomplete").length;
   const missing = result.gaps.length;
 
-  const todos = buildTodos(result);
+  const todos = buildTodos(result, concepts);
 
   return {
     title: "Cursor Doctor Prescription Plan",

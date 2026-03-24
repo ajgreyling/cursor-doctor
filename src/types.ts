@@ -17,6 +17,20 @@ export interface Concept {
   generationPrompt: string;
 }
 
+/** Project-level concept profile configuration */
+export interface ConceptProfile {
+  /** If false, ignore built-in concepts except required final artifact-sync */
+  includeDefaultCatalog?: boolean;
+  /** Concepts to add or override by id */
+  concepts?: Concept[];
+}
+
+/** Resolved concept profile source details */
+export interface ConceptProfileResolution {
+  source: "package-json" | "yaml-file" | "default";
+  profile: ConceptProfile;
+}
+
 /** An artifact discovered by the scanner */
 export interface FoundArtifact {
   path: string;

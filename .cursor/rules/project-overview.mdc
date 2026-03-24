@@ -1,0 +1,39 @@
+---
+description: Project context for cursor-doctor CLI work
+alwaysApply: true
+---
+
+# Project Overview
+
+## Project
+
+- **Name:** `cursor-doctor`
+- **Purpose:** Audit a codebase for documentation/rules/skills maturity and generate a remediation prescription plan.
+
+## Tech stack
+
+- TypeScript + Node.js CLI (`type: module`)
+- Artifact discovery with `fast-glob`
+- Frontmatter serialization with `yaml`
+- Build pipeline via `tsc` into `dist/`
+
+## Key terminology
+
+- **Concept catalog:** Reference list of required project artifacts (README, rules, docs, skills, infra config).
+- **Audit result:** Matched concepts plus gaps (`found`, `incomplete`, `missing`).
+- **Prescription plan:** Generated markdown file with YAML frontmatter todos.
+- **Artifact sync:** Final pass to align changed docs/rules/skills after implementation.
+
+## Documentation-first workflow
+
+1. Run `cursor-doctor generate` to produce/update the prescription plan.
+2. Use todo prompts to create or improve required artifacts.
+3. Keep `README.md`, `.cursor/rules/`, `.cursor/skills/`, and `docs/` aligned.
+4. Re-run doctor and verify that missing/incomplete counts move in the right direction.
+
+## Completeness checklist
+
+- project name and one-line purpose
+- key terminology
+- tech stack
+- alwaysApply: true

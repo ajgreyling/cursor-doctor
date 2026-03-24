@@ -13,6 +13,8 @@ const DISCOVERY_PATTERNS = [
   "**/*.md",
   "**/*.mdc",
   "**/SKILL.md",
+  ".cursor/**/*.mdc",
+  ".cursor/**/SKILL.md",
   "**/openapi.yaml",
   "**/openapi.yml",
   "**/swagger.yaml",
@@ -78,7 +80,7 @@ function summarizeBody(body: string, maxLines: number): string {
  */
 export async function scanProject(projectPath: string): Promise<FoundArtifact[]> {
   const cwd = projectPath;
-  const rawPaths = await fg(DISCOVERY_PATTERNS, { cwd, ignore: IGNORE, absolute: false });
+  const rawPaths = await fg(DISCOVERY_PATTERNS, { cwd, ignore: IGNORE, absolute: false, dot: true });
   const normalized = [...new Set(rawPaths)];
 
   const results: FoundArtifact[] = [];

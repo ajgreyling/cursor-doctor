@@ -1,12 +1,12 @@
 ---
-description: Use cursor-doctor prescription plan and MCP tools when working on docs, rules, or skills
+description: Use cursor-doctor prescription plan and CLI when working on docs, rules, or skills
 globs: "**/cursor-doctor-prescription-plan.md,.cursor/rules/**/*.mdc,.cursor/skills/**/SKILL.md"
 alwaysApply: false
 ---
 
 # Cursor Doctor workflow
 
-- When the user says **doctor** or **cursor doctor**, use the **cursor-doctor-self** MCP server: call **generate_prescription** so the plan file is written with frontmatter todos, then run in planning mode and work from those todos.
+- When the user says **doctor** or **cursor doctor**, run `npx -y @ajgreyling/cursor-doctor@latest generate` (or `cursor-doctor generate`) so the plan file is written with frontmatter todos, then run in planning mode and work from those todos.
 - The prescription plan (`cursor-doctor-prescription-plan.md`) uses YAML frontmatter todos; treat them as the task list. Each todo has a `prompt` for missing/incomplete concepts.
 - Always complete the final **Update Artifacts** todo after a session so rules, skills, and docs stay in sync.
 - This rule and the **cursor-doctor** skill (`.cursor/skills/cursor-doctor/SKILL.md`) are tracked in the repo so the doctor workflow is consistent for everyone.

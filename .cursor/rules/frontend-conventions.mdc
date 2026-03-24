@@ -1,0 +1,41 @@
+---
+description: Documentation presentation conventions for user-facing markdown artifacts
+globs: "README.md,docs/**/*.md,.cursor/skills/**/SKILL.md"
+alwaysApply: false
+---
+
+# Frontend Conventions (Docs UX)
+
+This repository has no runtime web frontend. These conventions apply to documentation as the user interface.
+
+## Content layout
+
+- Start with purpose and quick-start usage.
+- Use short sections with clear headings.
+- Prefer tables for file maps, commands, and schema summaries.
+- Keep command examples copy-paste ready.
+
+## Language and tone
+
+- Use concise, direct, task-first wording.
+- Prefer active voice and present tense.
+- Avoid redundant marketing language.
+
+## Examples and references
+
+- Include practical command examples (`generate`, `audit`, `read`).
+- Link related artifacts (`README`, docs, rules, skills) to reduce navigation friction.
+- Keep one canonical source for each concern; reference instead of duplicating.
+
+## Accessibility in docs
+
+- Use descriptive headings and meaningful link text.
+- Avoid overly dense paragraphs; keep scan-friendly structure.
+- Ensure code blocks include enough context to run safely.
+
+## Completeness checklist
+
+- framework and stack
+- layout/styling
+- state management
+- component patterns

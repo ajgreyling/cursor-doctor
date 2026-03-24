@@ -1,0 +1,36 @@
+---
+description: SQL and migration conventions for future database artifacts
+globs: "**/*.sql,db/**/*.sql,migrations/**/*.sql"
+alwaysApply: false
+---
+
+# SQL Migration Conventions
+
+`cursor-doctor` currently has no database schema or migrations. If SQL artifacts are introduced, follow this policy.
+
+## File naming
+
+- Use ordered filenames, for example `001-init.sql`, `002-add-indexes.sql`.
+- Keep one migration concern per file.
+
+## Idempotency
+
+- Prefer `IF NOT EXISTS` / `IF EXISTS` guards where supported.
+- Use upsert patterns (`ON CONFLICT`) for seed/reference data.
+- Avoid destructive statements unless explicitly documented and approved.
+
+## Execution discipline
+
+- Apply schema changes before data backfills.
+- Wrap dependent operations in explicit transactions where safe.
+- Document rollback strategy in migration comments or companion docs.
+
+## Documentation updates
+
+- Update `docs/ARCHITECTURE.md` and `docs/DATA_MODEL.md` when schema is added or changed.
+
+## Completeness checklist
+
+- migration location and naming
+- idempotent patterns
+- write order if applicable

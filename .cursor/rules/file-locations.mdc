@@ -1,0 +1,30 @@
+---
+description: Expected file locations for cursor-doctor
+alwaysApply: true
+---
+
+# Expected File Locations
+
+| Purpose | Location |
+|---|---|
+| CLI entry point | `src/index.ts` |
+| Concept catalog | `src/catalog.ts` |
+| Artifact scanner | `src/scanner.ts` |
+| Analyzer (matching and gap detection) | `src/analyzer.ts` |
+| Prescription builder/serializer | `src/prescription.ts` |
+| Shared types | `src/types.ts` |
+| Build output | `dist/index.js` |
+| Package metadata and scripts | `package.json` |
+| TypeScript config | `tsconfig.json` |
+| Doctor prescription output (default) | `cursor-doctor-prescription-plan.md` |
+| Cursor rule files | `.cursor/rules/*.mdc` |
+| Cursor skill files | `.cursor/skills/**/SKILL.md` |
+| Documentation root | `docs/*.md` |
+| MCP server config | `.cursor/mcp.json` |
+| Publish helper | `publish.sh` |
+
+## Completeness checklist
+
+- table or list mapping purpose to path
+- alwaysApply or globs
+- key entry points

@@ -1,4 +1,4 @@
-import type { Concept, ConceptTier } from "./types.js";
+import type { Concept, ConceptProfile, ConceptTier } from "./types.js";
 
 /** Reference catalog of 23 concepts in 6 tiers + always-final artifact-sync */
 export const CONCEPTS: Concept[] = [
@@ -276,9 +276,9 @@ export const CONCEPTS: Concept[] = [
 ];
 
 /** Get concepts ordered by tier (1..6, then "final") */
-export function getConceptsOrderedByTier(): Concept[] {
+export function getConceptsOrderedByTier(concepts: Concept[] = CONCEPTS): Concept[] {
   const order: (ConceptTier | number)[] = [1, 2, 3, 4, 5, 6, "final"];
-  return [...CONCEPTS].sort((a, b) => {
+  return [...concepts].sort((a, b) => {
     const ai = order.indexOf(a.tier);
     const bi = order.indexOf(b.tier);
     return ai - bi;
@@ -286,9 +286,39 @@ export function getConceptsOrderedByTier(): Concept[] {
 }
 
 /** Get the artifact-sync concept (always appended last in prescription) */
-export function getArtifactSyncConcept(): Concept {
-  const c = CONCEPTS.find((x) => x.id === "artifact-sync");
+export function getArtifactSyncConcept(concepts: Concept[] = CONCEPTS): Concept {
+  const c = concepts.find((x) => x.id === "artifact-sync");
   if (!c) throw new Error("artifact-sync concept not found");
   return c;
+}
+
+/**
+ * Merge built-in concepts with an optional project concept profile.
+ * Concepts in the profile override built-ins by id or append if new.
+ */
+export function buildEffectiveConcepts(profile?: ConceptProfile): Concept[] {
+  const includeDefaultCatalog = profile?.includeDefaultCatalog !== false;
+  const base = includeDefaultCatalog ? [...CONCEPTS] : [];
+  const byId = new Map<string, Concept>();
+
+  for (const concept of base) {
+    byId.set(concept.id, concept);
+  }
+
+  for (const concept of profile?.concepts ?? []) {
+    byId.set(concept.id, concept);
+  }
+
+  // artifact-sync is required by design as final todo
+  if (!byId.has("artifact-sync")) {
+    const defaultSync = getArtifactSyncConcept(CONCEPTS);
+    byId.set(defaultSync.id, defaultSync);
+  }
+  const resolvedSync = byId.get("artifact-sync");
+  if (resolvedSync && resolvedSync.tier !== "final") {
+    byId.set("artifact-sync", { ...resolvedSync, tier: "final" });
+  }
+
+  return [...byId.values()];
 }
 

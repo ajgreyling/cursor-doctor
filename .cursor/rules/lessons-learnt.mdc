@@ -1,0 +1,32 @@
+---
+description: Captured gotchas and practical lessons for cursor-doctor
+alwaysApply: true
+---
+
+# Lessons Learnt
+
+## Matching and completeness
+
+- Completeness checks are text-signal based; wording changes can flip a concept to `incomplete` unexpectedly.
+- Pattern matching assigns one artifact per concept in first-match order; broad patterns can hide better matches.
+
+## Prescription generation
+
+- `artifact-sync` is intentionally always appended as the final todo; do not remove that behavior from `src/prescription.ts`.
+- Health score is weighted (`found=1`, `incomplete=0.5`); keep docs aligned with this model.
+
+## Scanner behavior
+
+- Scanner intentionally ignores `node_modules`, `dist`, `build`, and `.git` to avoid noisy matches.
+- Frontmatter parsing is best-effort; invalid YAML should degrade gracefully, not fail the entire scan.
+
+## Operational discipline
+
+- After adding docs/rules/skills, re-run `generate` to validate detection behavior.
+- Keep tracked doctor artifacts in sync: `README.md`, `.cursor/rules/cursor-doctor.mdc`, `.cursor/rules/required-cursor-doctor-skill.mdc`, and `.cursor/skills/cursor-doctor/SKILL.md`.
+
+## Completeness checklist
+
+- sectioned by area
+- actionable do/don't
+- alwaysApply or referenced in workflow

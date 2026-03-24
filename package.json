@@ -1,7 +1,7 @@
 {
-  "name": "cursor-doctor",
-  "version": "1.0.4",
-  "description": "MCP server that audits projects for documentation, rules, and skills, then generates a prescription plan",
+  "name": "@ajgreyling/cursor-doctor",
+  "version": "1.12.7",
+  "description": "CLI tool that audits projects for documentation, rules, and skills, then generates a prescription plan",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -12,7 +12,7 @@
     "prepare": "npm run build && husky"
   },
   "keywords": [
-    "mcp",
+    "cli",
     "cursor",
     "documentation",
     "audit"
@@ -22,10 +22,8 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
     "fast-glob": "^3.3.2",
-    "yaml": "^2.3.4",
-    "zod": "^3.23.0"
+    "yaml": "^2.3.4"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
@@ -34,5 +32,9 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
 }

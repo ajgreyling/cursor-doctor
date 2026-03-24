@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: Cursor Doctor CLI Contract
+  version: 1.0.0
+  description: >
+    Documentation contract for cursor-doctor command operations. This is a
+    conceptual API specification of CLI behaviors (`generate`, `audit`, `read`)
+    used for documentation and automation planning.
+servers:
+  - url: file://local-cli
+paths:
+  /generate:
+    post:
+      summary: Generate prescription plan
+      description: Scan project artifacts, analyze concept coverage, and write the prescription plan markdown file.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+      responses:
+        '200':
+          description: Plan generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateResponse'
+  /audit:
+    post:
+      summary: Audit project concept coverage
+      description: Scan and analyze project artifacts and return coverage summary.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditRequest'
+      responses:
+        '200':
+          description: Audit completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+  /read:
+    post:
+      summary: Read one project file
+      description: Print the file contents of a requested path relative to project root.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadRequest'
+      responses:
+        '200':
+          description: File contents returned
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Missing or invalid file argument
+components:
+  schemas:
+    GenerateRequest:
+      type: object
+      properties:
+        project:
+          type: string
+          description: Absolute or relative project path
+        out:
+          type: string
+          description: Output filename for prescription markdown
+    GenerateResponse:
+      type: object
+      properties:
+        outputPath:
+          type: string
+        message:
+          type: string
+      required: [outputPath, message]
+    AuditRequest:
+      type: object
+      properties:
+        project:
+          type: string
+        json:
+          type: boolean
+          description: Return JSON payload instead of human summary
+    AuditResponse:
+      type: object
+      properties:
+        projectPath:
+          type: string
+        auditedAt:
+          type: string
+          format: date-time
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArtifactSummary'
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConceptMatch'
+        gaps:
+          type: array
+          items:
+            type: string
+      required: [projectPath, auditedAt, artifacts, matches, gaps]
+    ReadRequest:
+      type: object
+      properties:
+        project:
+          type: string
+        file:
+          type: string
+      required: [file]
+    ArtifactSummary:
+      type: object
+      properties:
+        path:
+          type: string
+        summary:
+          type: string
+      required: [path, summary]
+    ConceptMatch:
+      type: object
+      properties:
+        conceptId:
+          type: string
+        conceptName:
+          type: string
+        tier:
+          type: string
+        status:
+          type: string
+          enum: [found, incomplete]
+        foundAt:
+          type: string
+        summary:
+          type: string
+      required: [conceptId, conceptName, tier, status, foundAt, summary]
+x-completeness:
+  checklist:
+    - paths or operations
+    - request/response shapes or types

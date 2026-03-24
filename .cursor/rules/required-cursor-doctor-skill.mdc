@@ -8,6 +8,6 @@ alwaysApply: true
 This project **must** have the cursor-doctor skill so that the **"doctor"** / **"cursor doctor"** command works.
 
 - **Required path:** [.cursor/skills/cursor-doctor/SKILL.md](../skills/cursor-doctor/SKILL.md)
-- The skill must instruct the agent to call the **cursor-doctor-self** MCP server in **planning mode**, use **generate_prescription** to produce a plan with frontmatter-style todos, and work through that plan.
-- If this skill is missing or was removed, recreate it from the [README](../../README.md) section "Using the MCP server" and the existing rule [.cursor/rules/cursor-doctor.mdc](cursor-doctor.mdc).
+- The skill must instruct the agent to run the **cursor-doctor CLI** in **planning mode**, generate a plan with frontmatter-style todos, and work through that plan.
+- If this skill is missing or was removed, recreate it from the [README](../../README.md) section "Doctor command in Cursor" and the existing rule [.cursor/rules/cursor-doctor.mdc](cursor-doctor.mdc).
 - These files are tracked in the repo: the skill, this rule, and [cursor-doctor.mdc](cursor-doctor.mdc). Keep them in sync with the README.
