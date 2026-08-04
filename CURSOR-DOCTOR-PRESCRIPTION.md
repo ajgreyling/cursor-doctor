@@ -38,8 +38,10 @@ What each canonical document should contain:
   - AI/agent workflow rules, safety constraints, validation checklist after edits, artifact synchronization expectations, and escalation/approval boundaries.
 - <project-root>/docs/WORKFLOWS.md
   - End-to-end business/technical workflows, actors, preconditions, normal path, alternate/error paths, and referenced systems.
+  - Must include Mermaid diagrams for each major workflow (for example flowchart and/or sequence diagrams).
 - <project-root>/docs/STATE_MACHINES.md
   - State models per domain object/process, allowed transitions, transition triggers, guards/validation rules, and failure/recovery behavior.
+  - Must include Mermaid state diagrams for each documented state machine.
 - <project-root>/docs/DDD_DATA_DICTIONARY.md
   - Canonical domain terms, entity/field definitions, accepted values, units/formats, ownership/source of truth, and deprecation notes.
 - <project-root>/docs/API_CONTRACTS.md
@@ -89,6 +91,7 @@ Instructions:
 - Keep writing concise, specific, and repository-grounded (avoid generic filler).
 - Ensure all commands and paths are valid for this repo and the confirmed output path.
 - Update/create `.cursor/rules/*.mdc` and `.cursor/skills/**/SKILL.md` if they do not yet enforce docs-sync behavior for feature implementation.
+- Use Mermaid diagrams across all markdown documentation where structure/flow/state/relationships are described, and do not leave such sections as text-only when a diagram would improve clarity.
 
 5) <project-root>/README.md minimum structure
 - Project name and one-line purpose
